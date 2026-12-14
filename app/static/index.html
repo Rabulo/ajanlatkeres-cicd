@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajánlatkérés-kezelő</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Ajánlatkérés-kezelő</h1>
+    <nav>
+      <a href="#uj">Ajánlatkérés</a>
+      <a href="#lista">Beérkezett kérések</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-uj">
+      <h2>Kérj ajánlatot</h2>
+      <form id="form" novalidate>
+        <label for="name">Név</label>
+        <input id="name" name="name" maxlength="100" autocomplete="name">
+        <p class="error" data-for="name"></p>
+
+        <label for="email">E-mail-cím</label>
+        <input id="email" name="email" type="email" autocomplete="email">
+        <p class="error" data-for="email"></p>
+
+        <label for="description">Milyen munkára kérsz ajánlatot?</label>
+        <textarea id="description" name="description" rows="5" maxlength="1000"></textarea>
+        <p class="error" data-for="description"></p>
+
+        <button type="submit">Ajánlatkérés elküldése</button>
+        <p id="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="view-lista" hidden>
+      <div class="list-head">
+        <h2>Beérkezett kérések</h2>
+        <label>Állapot
+          <select id="filter">
+            <option value="">Mind</option>
+            <option value="uj">Új</option>
+            <option value="folyamatban">Folyamatban</option>
+            <option value="lezarva">Lezárva</option>
+          </select>
+        </label>
+      </div>
+      <p id="list-message" role="status"></p>
+      <ul id="list"></ul>
+    </section>
+  </main>
+
+  <footer>Futó verzió: <code id="version">…</code></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+:root {
+  --ink: #1d2b36;
+  --muted: #5a6b78;
+  --line: #d5dde3;
+  --page: #f3f6f8;
+  --accent: #0b6b8a;
+  --danger: #b3261e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header { background: var(--ink); color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 24px; margin: 0 0 16px; }
+nav { display: flex; gap: 20px; }
+nav a { color: #c9d6de; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+nav a[aria-current] { color: #fff; border-color: #fff; }
+main { max-width: 760px; margin: 32px auto; padding: 0 16px; }
+form { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 24px; }
+form label { display: block; font-weight: 600; margin-bottom: 4px; }
+input, textarea, select { font: inherit; padding: 9px 11px; border: 1px solid #9aa9b4; border-radius: 6px; background: #fff; color: inherit; }
+input, textarea { width: 100%; }
+:focus-visible { outline: 3px solid #7cc4dc; outline-offset: 1px; }
+button { font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+button.danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.error { color: var(--danger); margin: 4px 0 12px; min-height: 1.5em; font-size: 14px; }
+[role="status"] { margin: 12px 0 0; }
+.list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px; }
+ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+li { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+li .top { display: flex; justify-content: space-between; gap: 12px; }
+li .meta { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+li .text { margin: 8px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.badge { font-size: 14px; font-weight: 600; padding: 1px 10px; border-radius: 99px; height: fit-content; white-space: nowrap; }
+.badge.uj { background: #fdecc8; color: #6b4600; }
+.badge.folyamatban { background: #d3ebf4; color: #0a4d63; }
+.badge.lezarva { background: #dcefdc; color: #1f5a24; }
+footer { text-align: center; color: var(--muted); font-size: 14px; padding: 16px; }
