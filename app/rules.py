@@ -13,7 +13,7 @@ class Status(StrEnum):
 ALLOWED_TRANSITIONS: dict[Status, set[Status]] = {
     Status.NEW: {Status.IN_PROGRESS},
     Status.IN_PROGRESS: {Status.CLOSED},
-    Status.CLOSED: {Status.IN_PROGRESS},
+    Status.CLOSED: set(),
 }
 
 

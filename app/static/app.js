@@ -66,6 +66,7 @@ async function loadList() {
   const status = $("#filter").value;
   try {
     const requests = await api(`/api/requests${status ? `?status=${status}` : ""}`);
+    $("#count").textContent = `(${requests.length})`;
     $("#list").replaceChildren(...requests.map(renderItem));
     $("#list-message").textContent = requests.length ? "" : "Nincs megjeleníthető ajánlatkérés.";
   } catch (error) {
