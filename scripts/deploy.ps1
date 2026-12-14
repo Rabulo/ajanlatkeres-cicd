@@ -43,16 +43,10 @@ function Invoke-Api([string]$Method, [string]$Path, $Body) {
     Invoke-RestMethod @request
 }
 
-function Wait-ForVersion {
+# Megvárja, amíg az alkalmazás válaszol, és visszaadja a futó verziót.
+function Wait-ForApp {
     for ($i = 1; $i -le 30; $i++) {
-        try { $health = Invoke-Api GET '/health' } catch { $health = $null }
-        if ($health) {
-            if ($health.version -ne $Version) {
-                throw "Nem a várt verzió fut: $($health.version) (várt: $Version)"
-            }
-            return
-        }
-        Start-Sleep -Seconds 1
+        try { return (Invoke-Api GET '/health').version } catch { Start-Sleep -Seconds 1 }
     }
     throw 'Az alkalmazás 30 próbálkozás után sem válaszol.'
 }
@@ -65,16 +59,26 @@ function Test-BusinessFunctions {
         description = 'Automatikus ellenorzes telepites utan.'
     }
     $path = "/api/requests/$($created.id)"
-    Invoke-Api PATCH $path @{ status = 'folyamatban' } | Out-Null
-    $closed = Invoke-Api PATCH $path @{ status = 'lezarva' }
-    if ($closed.status -ne 'lezarva') { throw 'A kérés lezárása nem sikerült.' }
+    try {
+        Invoke-Api PATCH $path @{ status = 'folyamatban' } | Out-Null
+        $closed = Invoke-Api PATCH $path @{ status = 'lezarva' }
+        if ($closed.status -ne 'lezarva') { throw 'A kérés lezárása nem sikerült.' }
 
-    $refused = $false
-    try { Invoke-Api PATCH $path @{ status = 'folyamatban' } | Out-Null }
-    catch { $refused = $_.Exception.Response.StatusCode.value__ -eq 409 }
-    if (-not $refused) { throw 'A lezárt kérés újranyitását az alkalmazás nem utasította el.' }
+        $refused = $false
+        try { Invoke-Api PATCH $path @{ status = 'folyamatban' } | Out-Null }
+        catch { $refused = $_.Exception.Response.StatusCode.value__ -eq 409 }
+        if (-not $refused) { throw 'A lezárt kérés újranyitását az alkalmazás nem utasította el.' }
 
-    Invoke-Api DELETE $path | Out-Null
+        Invoke-Api DELETE $path | Out-Null
+    }
+    catch {
+        # Hibás verziónál is igyekszünk eltüntetni a tesztadatot: lezárás, majd törlés.
+        foreach ($status in 'folyamatban', 'lezarva') {
+            try { Invoke-Api PATCH $path @{ status = $status } | Out-Null } catch { }
+        }
+        try { Invoke-Api DELETE $path | Out-Null } catch { }
+        throw
+    }
 }
 
 if ($Archive) {
@@ -98,7 +102,8 @@ try {
     # A 127.0.0.1 miatt a sandbox csak erről a gépről érhető el.
     Invoke-Docker run --detach --name $Current --restart unless-stopped `
         --publish "127.0.0.1:${Port}:8000" --volume "${Volume}:/data" "${Image}:$Version" | Out-Null
-    Wait-ForVersion
+    $running = Wait-ForApp
+    if ($running -ne $Version) { throw "Nem a várt verzió fut: $running (várt: $Version)" }
     Write-Host 'Az alkalmazás elindult, a várt verzió fut.'
     Test-BusinessFunctions
     Write-Host 'Az üzleti funkciók működnek.'
@@ -114,7 +119,7 @@ catch {
     if ($hasPrevious) {
         Invoke-Docker rename $Previous $Current
         Invoke-Docker start $Current | Out-Null
-        Write-Host 'Az előző verzió visszaállítva.'
+        Write-Host "Az előző verzió visszaállítva, ez fut: $(Wait-ForApp)"
     }
     exit 1
 }
@@ -123,6 +128,7 @@ if ($hasPrevious) { Invoke-Docker rm $Previous | Out-Null }
 
 # A három legfrissebb image marad meg, a régebbiek ne foglalják a lemezt.
 Invoke-Docker images $Image --format '{{.Tag}}' | Select-Object -Skip 3 |
+    Where-Object { $_ -ne $Version } |
     ForEach-Object { Invoke-Docker rmi "${Image}:$_" | Out-Null }
 
 Write-Host "KÉSZ: a(z) $Version verzió fut itt: $Url"
